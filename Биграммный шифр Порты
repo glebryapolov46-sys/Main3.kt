@@ -1,0 +1,72 @@
+import kotlin.random.Random
+
+fun main() {
+    val alphabet = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЬЫЪЭЮЯ"
+    val size = alphabet.length
+    val typicalTable = createTypicalTable(alphabet)
+
+    print("Введите сообщение: ")
+    var message = readLine()!!.uppercase()
+
+    print("Введите вспомогательный символ: ")
+    val filler = readLine()!!.uppercase().first()
+
+    print("Использовать типовую таблицу? (да/нет): ")
+    val useTypical = readLine()!!.lowercase() == "да"
+
+    val table = if (useTypical) typicalTable else generateRandomTable(size)
+
+    // Добавляем вспомогательный символ, если длина нечетная
+    if (message.length % 2 != 0) {
+        message += filler
+    }
+
+    val pairs = mutableListOf<String>()
+    val codes = mutableListOf<String>()
+
+    for (i in message.indices step 2) {
+        val pair = "${message[i]}${message[i + 1]}"
+        pairs.add(pair)
+        val row = alphabet.indexOf(pair[0])
+        val col = alphabet.indexOf(pair[1])
+        val code = table[row][col]
+        codes.add(code.toString().padStart(3, '0'))
+    }
+
+    println("Исходное сообщение: ${pairs.joinToString(" ")}")
+    println("Зашифрованное сообщение: ${codes.joinToString(" ")}")
+
+    if (!useTypical) {
+        println("Случайная таблица:")
+        for (r in 0 until size) {
+            for (c in 0 until size) {
+                print("${table[r][c].toString().padStart(3, '0')} ")
+            }
+            println()
+        }
+    }
+}
+
+fun createTypicalTable(alphabet: String): Array<IntArray> {
+    val size = alphabet.length
+    val table = Array(size) { IntArray(size) }
+    var num = 1
+    for (i in 0 until size) {
+        for (j in 0 until size) {
+            table[i][j] = num++
+        }
+    }
+    return table
+}
+
+fun generateRandomTable(size: Int): Array<IntArray> {
+    val numbers = (1..999).shuffled().take(size * size).toMutableList()
+    val table = Array(size) { IntArray(size) }
+    var index = 0
+    for (i in 0 until size) {
+        for (j in 0 until size) {
+            table[i][j] = numbers[index++]
+        }
+    }
+    return table
+}
